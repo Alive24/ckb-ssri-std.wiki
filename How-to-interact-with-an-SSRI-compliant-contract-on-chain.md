@@ -1,0 +1,13 @@
+## Key Points
+- **How SSRI Works (TLDR)**: Interaction with SSRI on chain is essentially done through calling an SSRI server through HTTP requests with the correct payload, and it would:
+  - Obtain the latest contract binary by the `OutPoint` provided;
+  - Execute the binary locally in `ckb-vm` with additional arguments;
+  - Provide services for `syscalls` in the contract in the SSRI convention;
+  - Provide additional SSRI-only `syscalls` which allows obtaining information on the chain required for the operation;
+  - Return the response with serialized desired data;
+- **What you need to make SSRI Call**:
+  - A running instance of  `ssri-server` (locally or remotely)
+  - The live `OutPoint` of the contract code (ideally deployed with TypeID so you can get it programmatically by findCellWithType)
+  - The identifier (e.g. `UDT.symbol`) of the SSRI function to call.
+  - The types of the SSRI function arguments and reponse.
+  - @ccc/ssri is preferred but you can call through raw HTTP requests if you can handle serialization and deserialization properly.
