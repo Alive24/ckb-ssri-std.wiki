@@ -20,15 +20,67 @@
 RUST_LOG=ssri_server=debug cargo run
 ```
 
-## Making an SSRI Call with `@ccc/ssri`:
-- Run the demo in [`@ccc/ssri` Demo](https://github.com/Alive24/ccc/tree/master/packages/demo): Interactive demo modules in `React` to make SSRI calls; enter `SSRI` by the navigator or use http://localhost:3000/connected/SSRI;
-- Open the demo source code at https://github.com/Alive24/ccc/blob/master/packages/demo/src/app/connected/(tools)/SSRI/page.tsx to see how an SSRI call is assembled in `@ccc/ssri` and converted to a raw HTTP POST call to the `ssri-server`;
+## Making an SSRI Call with `@ccc-ckb/ssri`:
+- Run the demo in [`@ckb-ccc/demo`](https://github.com/Alive24/ccc/tree/master/packages/demo): Interactive demo modules in `React` to make SSRI calls; enter `SSRI` by the navigator or use http://localhost:3000/connected/SSRI;
+- Open the demo source code at https://github.com/Alive24/ccc/blob/master/packages/demo/src/app/connected/(tools)/SSRI/page.tsx to see how an SSRI call is assembled in `@ckb-ccc/udt` which is based on `@ckb-ccc/ssri` and converted to a raw HTTP POST call to the `ssri-server`;
+- At the moment, `UDT` and `UDTPausable` from `@ckb-ccc/udt` are fully supported through SSRI. If you are using `UDT` only, please import directly:
+```ts
+import { udt } from "@ckb-ccc/udt";
+```
+In the future, there will be built in TypeScript generation directly based on the contract on compilation.
 
+## Full Walkthrough `@ccc-ckb/udt` with of Example:
+**Please Do Look into the Demo in [`@ckb-ccc/demo`](https://github.com/Alive24/ccc/tree/master/packages/demo)**
 
-## Full Walkthrough with Example: `UDT.symbol` and `UDT.transfer`
+- To instantialize a `UDT` contract compliant with SSRI, you need to set up the SSRI server first, and also specify the OutPoint of the contract code. You can also directly instantialize a `UDTPausable` in the same way.
+```ts
+import { udt } from "@ckb-ccc/udt";
 
+const { signer } = useApp();
+const contractOutPointTx: ccc.Hex = "0x4e2e832e0b1e7b5994681b621b00c1e65f577ee4b440ef95fa07db9bb3d50269";
+const contractOutPointIndex = 0;
 
+const testSSRIServer = new ssri.Server(signer.client, SSRIServerURL);
+const testOutPoint = {
+  txHash: contractOutPointTx,
+  index: parseInt(contractOutPointIndex)
+;
 
+const udtContract = new udt.UDT(testSSRIServer, testOutPoint);
+const udtPausableContract = new udt.UDTPausable(testSSRIServer, testOutPoint);
+```
+Alternatively, you can instantialize and `UDT` contract even if it's an `xUDT` contract by using `udt.UDT.fallbackToXudt` as constructor. However, this only works for `UDT` contract.
+```ts
+import { udt } from "@ckb-ccc/udt";
+import { ccc } from "@ckb-ccc/ccc";
+
+const { signer, createSender } = useApp();
+const xudtTypeScript = await ccc.Script.fromKnownScript(
+  signer.client,
+  ccc.KnownScript.XUdt,
+  "0xf8f94a13dfe1b87c10312fb9678ab5276eefbe1e0b2c62b4841b1f393494eff2",
+); 
+
+// Or you can instantialize your own Type Script if it is compatible with sUDT or xUDT behaviors.
+const fallbackScript = {
+  codeHash: xudtTypeScript.codeHash,
+  hashType: xudtTypeScript.hashType as ccc.HashType,
+  args: xudtTypeScript.args
+} as ccc.Script;
+
+const fallbackName: string = "SEAL for testing UDT";
+const fallbackSymbol: string = "SEAL";
+const fallbackDecimals: string = "6"
+
+// TODO: When ckb-udt-indexer becomes available, providing fallbackScript would automatically retrieve name, symbol, and decimals.
+const contract = udt.UDT.fallbackToXudt(
+  signer.client,
+  fallbackScript,
+  fallbackName,
+  fallbackSymbol,
+  BigInt(fallbackDecimals),
+)
+```
 
 
 ## References
