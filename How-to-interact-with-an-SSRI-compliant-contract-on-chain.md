@@ -11,7 +11,7 @@
   - The identifier (e.g. `UDT.symbol`) of the SSRI function to call.
   - The types of the SSRI function arguments and reponse.
   - The running level context required for the call (Code, Script, Cell, Transaction) which should be labelled in the contract.
-  - @ccc/ssri is preferred but you can call through raw HTTP requests if you can handle serialization and deserialization properly.
+  - `@ckb-ccc/ssri` and `@ckb-ccc/udt` would provide much better experience but you can call through raw HTTP requests if you can handle serialization and deserialization properly. Refer to [`ckb_ssri_cli`](https://github.com/Alive24/ckb_ssri_cli) as it does not rely on `@ckb-ccc/ssri` or `@ckb-ccc/udt` if you have to do so.
 
 ## Running `ssri-server`
 - Clone https://github.com/Alive24/ssri-server
@@ -55,7 +55,7 @@ Alternatively, you can instantialize and `UDT` contract even if it's an `xUDT` c
 import { udt } from "@ckb-ccc/udt";
 import { ccc } from "@ckb-ccc/ccc";
 
-const { signer, createSender } = useApp();
+const { signer } = useApp();
 const xudtTypeScript = await ccc.Script.fromKnownScript(
   signer.client,
   ccc.KnownScript.XUdt,
@@ -74,7 +74,7 @@ const fallbackSymbol: string = "SEAL";
 const fallbackDecimals: string = "6"
 
 // TODO: When ckb-udt-indexer becomes available, providing fallbackScript would automatically retrieve name, symbol, and decimals.
-const contract = udt.UDT.fallbackToXudt(
+const xudtFallbackContract = udt.UDT.fallbackToXudt(
   signer.client,
   fallbackScript,
   fallbackName,
@@ -82,7 +82,46 @@ const contract = udt.UDT.fallbackToXudt(
   BigInt(fallbackDecimals),
 )
 ```
+- The demo uses dynamic calling for you to try all different methods, and you can simply call a `UDT` method directly like this
+```ts
+const { signer } = useApp();
 
+const udtSymbol = await udtContract.symbol();
+const pauseList = await udtPausableContract.enumeratePased();
+
+const receiverAddress = await signer.getRecommendedAddress();
+const balanceOfUser = await xudtFallbackContract(receiverAddress);
+```
+- However, some of the methods would require running level context higher than the default `Code` level. As smart contracts can customize the required running level for each function arbitrarily, you shall obtain such requirement in either the TypeScript bindings (for example, in `@ckb-ssri/udt`, you will see tags including `Script`, `Cell`, `Transaction` in the documentation. For instance, `UDT.transfer` is like this:
+```ts
+  /**
+   * Transfers UDT to specified addresses.
+   * @param {ccc.Transaction | undefined} [tx] - Transfer on the basis of an existing transaction to achieve combined actions. If not provided, a new transaction will be created.
+   * @param {ccc.Script} toLockArray - The array of lock scripts for the recipients.
+   * @param {number[]} toAmountArray - The array of amounts to be transferred.
+   * @param {ssri.CallParams} [params] - The parameters for the call.
+   * @returns {Promise<{ tx: Transaction }>} The transaction result.
+   * @tag Script - This method requires a script level call. The script is the target Type Script for the UDT.
+   * @tag Mutation - This method represents a mutation of the onchain state and will return a transaction to be sent.
+   * @tag Fallback - Supports xUDT fallback behavior when initialized with fallbackToXudt.
+   */
+  async transfer(
+    tx: ccc.Transaction | undefined,
+    toLockArray: ccc.Script[],
+    toAmountArray: number[],
+    params?: ssri.CallParams,
+  ): Promise<ccc.Transaction>
+```
+... or from the source code of the smart contract
+```rust
+// #[ssri_method(level = "code", transaction = true)]
+    fn transfer(
+        tx: Option<Transaction>,
+        to_lock_vec: Vec<Script>,
+        to_amount_vec: Vec<u128>,
+    ) -> Result<Transaction, Error>
+```
+To meet the required running level, you can provide the additional info in the last and optional argument `params` of each SSRI call.
 
 ## References
 > [`[EN/CN] Script-Sourced Rich Information - 来源于 Script 的富信息`](https://talk.nervos.org/t/en-cn-script-sourced-rich-information-script/8256): General introduction to SSRI.
