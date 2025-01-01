@@ -114,7 +114,7 @@ const balanceOfUser = await xudtFallbackContract(receiverAddress);
 ```
 ... or from the source code of the smart contract
 ```rust
-// #[ssri_method(level = "code", transaction = true)]
+// #[ssri_method(level = "script", transaction = true)]
     fn transfer(
         tx: Option<Transaction>,
         to_lock_vec: Vec<Script>,
