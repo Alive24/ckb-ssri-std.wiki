@@ -7,7 +7,9 @@
 - **Best Experience with `@ckb-ccc/ssri` and `@ckb-ccc/udt`**: First class SDK like `@ckb-ccc/udt` provides all-rounded approaches to interact with SSRI compliant contracts and even beyond without the necessity to handle detailed procedures such as (de)serialization and RPC calling. Alternatively, you can also build your own SDK for your own smart contracts by extending `ssri.Contract` (In the future, automatic code generation of corresponding SDK during `ckb-script-template` scaffolding and compilation with `build.rs` would be available).
 
 ## Tips
-- Response of the SSRI call should be returned by `write`:
+- [`pausable-udt`](https://github.com/ckb-devrel/pausable-udt) is a real production level contract (instead of a pseudo-project) that is fully SSRI compliant and production ready which exemplifies all use cases that SSRI protocool covers and the recommended way to organize your code.
+- Use fallback function before your SSRI logics or you might risk overhead.
+- Response of the SSRI call should be returned by `write` at the end of the whole contract:
 ```rust
 let pipe = pipe()?;
 write(pipe.1, &res)?;
@@ -16,4 +18,9 @@ Ok(())
 
 ## Full Walkthrough with Example: `UDT.symbol` and `UDT.transfer`
 ### Preparation
-- Create your contract with [ckb-script-templates](https://github.com/cryptape/ckb-script-templates)
+- Create your contract with [`ckb-script-templates`](https://github.com/cryptape/ckb-script-templates)
+- Add [`ckb_ssri_sdk`](https://docs.rs/ckb_ssri_sdk/0.1.1/ckb_ssri_sdk/) to dependencies.
+```toml
+[dependencies]
+ckb_ssri_sdk = "0.1.0"
+```
