@@ -140,7 +140,7 @@ const codeCellDep : CellDepLike = {
   outPoint: {
     txHash: "0x4e2e832e0b1e7b5994681b621b00c1e65f577ee4b440ef95fa07db9bb3d50269",
     index: 0,
-},
+  },
   depType: 'code',
 }
 
@@ -150,7 +150,7 @@ const transferTx = await udtContract.transfer([receiverLock], [100], { script:
     hash_type: usdiScript.hashType,
     args: usdiScript.args,
   } as ssri.Script
-)
+})
 
 await transferTx.completeInputsByUdt(signer, usdiScript)
 const balanceDiff =
