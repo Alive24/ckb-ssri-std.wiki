@@ -20,14 +20,14 @@
 RUST_LOG=ssri_server=debug cargo run
 ```
 
-## Making an SSRI Call with `@ccc-ckb/ssri`:
+## Making an SSRI Call with `@ccc-ckb/ssri` and `@ccc-ckb/udt`:
 - Run the demo in [`@ckb-ccc/demo`](https://github.com/Alive24/ccc/tree/master/packages/demo): Interactive demo modules in `React` to make SSRI calls; enter `SSRI` by the navigator or use http://localhost:3000/connected/SSRI;
 - Open the demo source code at https://github.com/Alive24/ccc/blob/master/packages/demo/src/app/connected/(tools)/SSRI/page.tsx to see how an SSRI call is assembled in `@ckb-ccc/udt` which is based on `@ckb-ccc/ssri` and converted to a raw HTTP POST call to the `ssri-server`;
 - At the moment, `UDT` and `UDTPausable` from `@ckb-ccc/udt` are fully supported through SSRI. If you are using `UDT` only, please import directly:
 ```ts
 import { udt } from "@ckb-ccc/udt";
 ```
-In the future, there will be built in TypeScript generation directly based on the contract on compilation.
+In the future, there will be built in TypeScript generation directly based on the Rust contract on compilation.
 
 ## Full Walkthrough `@ccc-ckb/udt` with of Example:
 **Please Do Look into the Demo in [`@ckb-ccc/demo`](https://github.com/Alive24/ccc/tree/master/packages/demo)**
@@ -39,6 +39,7 @@ import { udt } from "@ckb-ccc/udt";
 const { signer } = useApp();
 const contractOutPointTx: ccc.Hex = "0x4e2e832e0b1e7b5994681b621b00c1e65f577ee4b440ef95fa07db9bb3d50269";
 const contractOutPointIndex = 0;
+const SSRIServerURL:string = "http://localhost:9090"
 
 const testSSRIServer = new ssri.Server(signer.client, SSRIServerURL);
 const testOutPoint = {
