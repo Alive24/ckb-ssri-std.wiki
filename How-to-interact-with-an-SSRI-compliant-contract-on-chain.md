@@ -89,8 +89,8 @@ const { signer } = useApp();
 const udtSymbol = await udtContract.symbol();
 const pauseList = await udtPausableContract.enumeratePased();
 
-const receiverAddress = await signer.getRecommendedAddress();
-const balanceOfUser = await xudtFallbackContract(receiverAddress);
+const userAddress = await signer.getRecommendedAddress();
+const balanceOfUser = await xudtFallbackContract(userAddress);
 ```
 - However, some of the methods would require running level context higher than the default `Code` level. As smart contracts can customize the required running level for each function arbitrarily, you shall obtain such requirement in either the TypeScript bindings (for example, in `@ckb-ssri/udt`, you will see tags including `Script`, `Cell`, `Transaction` in the documentation. For instance, `UDT.transfer` is like this:
 ```ts
@@ -122,6 +122,54 @@ const balanceOfUser = await xudtFallbackContract(receiverAddress);
     ) -> Result<Transaction, Error>
 ```
 To meet the required running level, you can provide the additional info in the last and optional argument `params` of each SSRI call.
+- Some of the methods can return a half-built transaction that simplifies the experience of building one as it would automatically fill in key infos like additional `CellDeps` besides the contract code. After that, you only need to take care of the input.
+```ts
+const receiver = await signer.getRecommendedAddress();
+// The sender script for change
+const { script: changeLock } = await signer.getRecommendedAddressObj();
+// Parse the receiver script from an address
+const { script: receiverLock } = await ccc.Address.fromString(receiver, signer.client);
+
+const usdiScript = {
+  codeHash: "0xcc9dc33ef234e14bc788c43a4848556a5fb16401a04662fc55db9bb201987037",
+  hashType: ccc.HashType.type,
+  args: "0x71fd1985b2971a9903e4d8ed0d59e6710166985217ca0681437883837b86162f"
+} as ccc.Script;
+
+const codeCellDep : CellDepLike = {
+  outPoint: {
+    txHash: "0x4e2e832e0b1e7b5994681b621b00c1e65f577ee4b440ef95fa07db9bb3d50269",
+    index: 0,
+},
+  depType: 'code',
+}
+
+const transferTx = await udtContract.transfer([receiverLock], [100], { script: 
+  {
+    code_hash: usdiScript.codeHash,
+    hash_type: usdiScript.hashType,
+    args: usdiScript.args,
+  } as ssri.Script
+)
+
+await transferTx.completeInputsByUdt(signer, usdiScript)
+const balanceDiff =
+  (await transferTx.getInputsUdtBalance(signer.client, usdiScript)) -
+  transferTx.getOutputsUdtBalance(usdiScript);
+if (balanceDiff > ccc.Zero) {
+  cccTransferTx.addOutput(
+    {
+      lock: changeLock,
+      type: usdiScript,
+     },
+     ccc.numLeToBytes(balanceDiff, 16),
+  )
+}
+await transferTx.addCellDeps(codeCellDep)
+await transferTx.completeInputsByCapacity(signer)
+await transferTx.completeFeeBy(signer)
+const transferTxHash = await signer.sendTransaction(transferTx)
+```
 
 ## References
 > [`[EN/CN] Script-Sourced Rich Information - 来源于 Script 的富信息`](https://talk.nervos.org/t/en-cn-script-sourced-rich-information-script/8256): General introduction to SSRI.
