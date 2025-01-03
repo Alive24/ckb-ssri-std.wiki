@@ -29,7 +29,7 @@ import { udt } from "@ckb-ccc/udt";
 ```
 In the future, there will be built in TypeScript generation directly based on the Rust contract on compilation.
 
-## Full Walkthrough `@ccc-ckb/udt` with of Example:
+## Full Walkthrough `@ccc-ckb/udt` with Examples:
 **Please Do Look into the Demo in [`@ckb-ccc/demo`](https://github.com/Alive24/ccc/tree/master/packages/demo)**
 
 - To instantialize a `UDT` contract compliant with SSRI, you need to set up the SSRI server first, and also specify the OutPoint of the contract code. You can also directly instantialize a `UDTPausable` in the same way.
@@ -87,7 +87,7 @@ const xudtFallbackContract = udt.UDT.fallbackToXudt(
 const { signer } = useApp();
 
 const udtSymbol = await udtContract.symbol();
-const pauseList = await udtPausableContract.enumeratePased();
+const pauseList = await udtPausableContract.enumeratePaused();
 
 const userAddress = await signer.getRecommendedAddress();
 const balanceOfUser = await xudtFallbackContract.balanceOf(userAddress);
