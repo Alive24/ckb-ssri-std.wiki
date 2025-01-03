@@ -36,4 +36,5 @@ ckb_ssri_sdk = "0.1.0"
   - `transaction: bool`: Whether this function would return a transaction object that caller can build a transaction upon. In most cases if chainning/bundling transactions is recommended, it should accept an `tx: Option<Transaction>` as the first argument.
 - By default, each method in a trait would be parsed as `"code"` level and not returning transaction if no method attribute is specified. You can specify by using macro like `#[ssri_method(level = "script", transaction = true)]`.
   - NOTE: At the moment, this way of specification is only for documentation; as `ckb_ssri_sdk` develops, it would be parsed automatically in generating `Node.js` bindings.
+- By default, methods with a name starting with "verify_" and "internal_" would not be exposed automatically.
 
