@@ -90,7 +90,7 @@ const udtSymbol = await udtContract.symbol();
 const pauseList = await udtPausableContract.enumeratePased();
 
 const userAddress = await signer.getRecommendedAddress();
-const balanceOfUser = await xudtFallbackContract(userAddress);
+const balanceOfUser = await xudtFallbackContract.balanceOf(userAddress);
 ```
 - However, some of the methods would require running level context higher than the default `Code` level. As smart contracts can customize the required running level for each function arbitrarily, you shall obtain such requirement in either the TypeScript bindings (for example, in `@ckb-ssri/udt`, you will see tags including `Script`, `Cell`, `Transaction` in the documentation. For instance, `UDT.transfer` is like this:
 ```ts
