@@ -26,7 +26,7 @@ ckb_ssri_sdk = "0.1.0"
 ```
 ### Code Organization and Routing
 - [`pausable-udt`](https://github.com/ckb-devrel/pausable-udt) provides an example of how to organize your code as you comply with SSRI; you might want to further adjust them, but the key in organizing for SSRI compliant contract is:
-  - Main function should act as an controller function for both regular transacation validation logics and SSRI modules; see [`contracts/pausable-udt/src/main.rs`](https://github.com/ckb-devrel/pausable-udt/blob/master/contracts/pausable-udt/src/main.rs).
+  - Main function should act as an controller function for both regular transacation validation logics and SSRI modules; see in [`contracts/pausable-udt/src/main.rs`](https://github.com/ckb-devrel/pausable-udt/blob/master/contracts/pausable-udt/src/main.rs).
   - You put your contract validation logics in a singleton fallback function which import functions specifically designed for verifications (e.g., [`UDT.verify_mint`](https://github.com/ckb-devrel/pausable-udt/blob/d0ba395f9d212cb6abbb121aaf6b40ebb978e261/contracts/pausable-udt/src/fallback.rs#L34C5-L34C39)).
 - As being SSRI-compliant, one contract can implement arbitrary combinations of module traits (either public ones or customized ones), we would need a singleton struct to represent the SSRI-compliant contract. See in [`contracts/pausable-udt/src/modules.rs`](https://github.com/ckb-devrel/pausable-udt/blob/master/contracts/pausable-udt/src/modules.rs)
 - Organize all the errors within a singleton of error Enum would help you properly indicate where the problem is. See in [`contracts/pausable-udt/src/error.rs`](https://github.com/ckb-devrel/pausable-udt/blob/master/contracts/pausable-udt/src/error.rs)
@@ -38,4 +38,7 @@ ckb_ssri_sdk = "0.1.0"
 - By default, each method in a trait would be parsed as `"code"` level and not returning transaction if no method attribute is specified. You can specify by using macro like `#[ssri_method(level = "script", transaction = true)]`.
   - NOTE: At the moment, this way of specification is only for documentation; as `ckb_ssri_sdk` develops, it would be parsed automatically in generating `Node.js` bindings.
 - By default, methods with a name starting with `"verify_"` and `"internal_"` would not be exposed automatically.
+### Syscalls
+- Almost all `syscalls` are available in the SSRI modules if the required running level is satisfied in the context (though the `index` and `Source` is predefined as in [[EN/CN] Script-Sourced Rich Information - 来源于 Script 的富信息](https://talk.nervos.org/t/en-cn-script-sourced-rich-information-script/8256)).
+- In SSRI-VM, additional `syscall` are available which would provide much more capability; see in [`ckb_ssri_sdk::utils::high_level`](https://docs.rs/ckb_ssri_sdk/0.1.1/ckb_ssri_sdk/utils/high_level/index.html) and [`ssri-server/src/ssri_vm.rs`](https://github.com/Alive24/ssri-server/blob/master/src/ssri_vm.rs)
 
