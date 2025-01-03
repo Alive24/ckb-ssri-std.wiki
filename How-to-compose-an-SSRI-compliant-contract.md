@@ -15,7 +15,7 @@ write(pipe.1, &res)?;
 Ok(())
 ```
 
-## Full Walkthrough with Example: `UDT.symbol` and `UDT.transfer`
+## Full Walkthrough with Example: [`pausable-udt`](https://github.com/ckb-devrel/pausable-udt)
 ### Preparation
 - Create your contract with [`ckb-script-templates`](https://github.com/cryptape/ckb-script-templates)
 - Add [`ckb_ssri_sdk`](https://docs.rs/ckb_ssri_sdk/0.1.1/ckb_ssri_sdk/) to dependencies.
@@ -35,5 +35,5 @@ ckb_ssri_sdk = "0.1.0"
   - `level: "code" | "script" | "cell" | "transaction"`: The required running level context for each method; authors can adjust the level for each function based on their own way of implementation;
   - `transaction: bool`: Whether this function would return a transaction object that caller can build a transaction upon. In most cases if chainning/bundling transactions is recommended, it should accept an `tx: Option<Transaction>` as the first argument.
 - By default, each method in a trait would be parsed as `"code"` level and not returning transaction if no method attribute is specified. You can specify by using macro like `#[ssri_method(level = "script", transaction = true)]`.
-  - At the moment, this way of specification is only for documentation; as `ckb_ssri_sdk` develops, it would be parsed automatically in generating `Node.js` bindings.
+  - NOTE: At the moment, this way of specification is only for documentation; as `ckb_ssri_sdk` develops, it would be parsed automatically in generating `Node.js` bindings.
 
