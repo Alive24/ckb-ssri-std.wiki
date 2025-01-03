@@ -25,8 +25,8 @@ ckb_ssri_sdk = "0.1.0"
 ```
 ### Code Organization and Routing
 - [`pausable-udt`](https://github.com/ckb-devrel/pausable-udt) provides an example of how to organize your code as you comply with SSRI; you might want to further adjust them, but the key in organizing for SSRI compliant contract is:
-  - Main function should act as an controller function for both regular transacation validation logics and SSRI modules; 
-  - You put your contract validation logics in a singleton fallback function which import functions specifically designed for verifications (e.g., [`UDT.verify_mint`](https://github.com/ckb-devrel/pausable-udt/blob/d0ba395f9d212cb6abbb121aaf6b40ebb978e261/contracts/pausable-udt/src/fallback.rs#L34C5-L34C39).)
+  - Main function should act as an controller function for both regular transacation validation logics and SSRI modules; see [`contracts/pausable-udt/src/main.rs`](https://github.com/ckb-devrel/pausable-udt/blob/master/contracts/pausable-udt/src/main.rs).
+  - You put your contract validation logics in a singleton fallback function which import functions specifically designed for verifications (e.g., [`UDT.verify_mint`](https://github.com/ckb-devrel/pausable-udt/blob/d0ba395f9d212cb6abbb121aaf6b40ebb978e261/contracts/pausable-udt/src/fallback.rs#L34C5-L34C39)).
 - As being SSRI-compliant, one contract can implement arbitrary combinations of module traits (either public ones or customized ones), we would need a singleton struct to represent the SSRI-compliant contract. See in [`contracts/pausable-udt/src/modules.rs`](https://github.com/ckb-devrel/pausable-udt/blob/master/contracts/pausable-udt/src/modules.rs)
 - Organize all the errors within a singleton of error Enum would help you properly indicate where the problem is. See in [`contracts/pausable-udt/src/error.rs`](https://github.com/ckb-devrel/pausable-udt/blob/master/contracts/pausable-udt/src/error.rs)
 
