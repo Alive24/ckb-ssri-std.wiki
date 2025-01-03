@@ -50,7 +50,7 @@ const testOutPoint = {
 const udtContract = new udt.UDT(testSSRIServer, testOutPoint);
 const udtPausableContract = new udt.UDTPausable(testSSRIServer, testOutPoint);
 ```
-Alternatively, you can instantialize and `UDT` contract even if it's an `xUDT` contract by using `udt.UDT.fallbackToXudt` as constructor. However, this only works for `UDT` contract.
+Alternatively, you can instantiate an `UDT` contract even if it's an `xUDT` contract by using `udt.UDT.fallbackToXudt` as constructor. However, this only works for `UDT` contract.
 ```ts
 import { udt } from "@ckb-ccc/udt";
 import { ccc } from "@ckb-ccc/ccc";
