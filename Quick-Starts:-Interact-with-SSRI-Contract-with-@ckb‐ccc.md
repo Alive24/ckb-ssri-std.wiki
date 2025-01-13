@@ -1,4 +1,3 @@
-
 > The following guide uses UDT and Pausable UDT as example and assume you're using the playground environment which provides the signer. Your signer would be different based on your project setup.
 
 ## Example 1: Prepare and Setup a UDT instance
@@ -17,6 +16,10 @@ RUST_LOG=ssri_server=debug cargo run
 3. Prepare the `OutPoint` of your SSRI-compliant UDT script.
 
 ```ts
+import { ccc } from "@ckb-ccc/ccc";
+import { signer } from "@ckb-ccc/playground";
+// Note: Your signer would be different based on your project setup.
+
 const pudtOutPoint = {
   txHash: "0xdc0226612ae2237a2f898960be4979c6bf0201d877768d74f65f6b51834caa6f",
   index: 0,
@@ -26,7 +29,7 @@ const pudtOutPoint = {
 If your UDT script is deployed with Type ID, the following way would allow you to get the `OutPoint` programmatically even if the script gets upgraded:
 
 ```ts
-const findCellResult = await client
+const findCellResult = await signer.client
   .findCells({
     script: {
       // TypeID Code Hash. Don't change
@@ -40,7 +43,10 @@ const findCellResult = await client
     scriptSearchMode: "exact",
   })
   .next();
-const pudtOutPoint = findCellResult.value.outPoint;
+const pudtOutPoint: ccc.OutPointLike = {
+  txHash: (findCellResult.value as ccc.Cell).outPoint.txHash,
+  index: (findCellResult.value as ccc.Cell).outPoint.index,
+};
 ```
 
 4. Prepare the Type script object of your UDT. You can provide the code hash yourself by copying from the explorer, or get it programmatically from the `OutPoint` of your UDT script.
@@ -62,7 +68,7 @@ const pudtType = ccc.Script.from({
 
 ```ts
 const executor = new ccc.ssri.ExecutorJsonRpc("http://localhost:9090");
-const pudt = new ccc.udt.Udt(pudtOutpoint, pudtType, { executor });
+const pudt = new ccc.udt.Udt(pudtOutPoint, pudtType, { executor });
 const pudtName = await pudt.name();
 console.log(pudtName);
 // {"res":"PUDT with external pauseable data cell","cellDeps":[]}
@@ -71,7 +77,7 @@ console.log(pudtName);
 The same script might have implemented multiple SSRI traits or sub-traits at the same time, but you can instantiate the same script arbitrarily with different traits as long as the script implemented the traits you want.
 
 ```ts
-const pudt = new ccc.udt.UdtPausable(pudtOutpoint, pudtType, { executor });
+const pudt = new ccc.udt.UdtPausable(pudtOutPoint, pudtType, { executor });
 const pudtEnumeratePaused = await pudt.enumeratePaused();
 console.log(pudtEnumeratePaused);
 // {"res":["0xb5202efa0f2d250af66f0f571e4b8be8b272572663707a052907f8760112fe35","0xa320a09489791af2e5e1fe84927eda84f71afcbd2c7a65cb419464fe46e75085"],"cellDeps":[{"txHash":"0x98c37eabc1672c4a0a30c0bb284ed49308f0cb58b0d8791f44cca168c973e7da","index":"0"}]}
@@ -79,7 +85,7 @@ console.log(pudtEnumeratePaused);
 
 ## Example 2: Generate and Send a Transaction through SSRI
 
-1. Some of the methods allows you to generate a transaction object directly while taking care of many details for you. You just need to follow the guidance of the docs provided via your IDE.
+1. Some of the methods allows you to generate a transaction object directly while taking care of most of the details for you. You just need to follow the guidance of the docs provided via your IDE.
 
 ```ts
 const receiverA =
@@ -90,12 +96,12 @@ const { script: lockA } = await ccc.Address.fromString(
   signer.client
 );
 
-const pudtMintTx = await pudt.mint(signer, [
+const pudtMintTx = (await pudt.mint(signer, [
   {
     to: lockA,
     amount: 1000000000000000000,
   },
-]);
+])).res;
 ```
 
 Many of these methods also allow you to pass in a previous `ccc.TransactionLike` object as the second argument, which allows you for example to mint multiple UDT cells in a single transaction.
@@ -107,7 +113,7 @@ const { script: lockB } = await ccc.Address.fromString(
   receiverB,
   signer.client
 );
-const combinedMintTx = await pudt.mint(
+const combinedMintTx = (await pudt.mint(
   signer,
   [
     {
@@ -115,13 +121,15 @@ const combinedMintTx = await pudt.mint(
       amount: 2000000000000000000,
     },
   ],
-  pudtMintATx.res
-);
+  pudtMintTx.res
+)).res;
 ```
 
 2. You only need to complete the inputs of the transaction just like processing any other transactions with CCC.
 
 ```ts
-await combinedTx.completeFeeBy(signer);
-const combinedTxHash = await signer.sendTransaction(combinedTx);
+await combinedMintTx.completeFeeBy(signer);
+const combinedMintTxHash = await signer.sendTransaction(combinedMintTx);
+
+console.log(combinedMintTxHash);
 ```
