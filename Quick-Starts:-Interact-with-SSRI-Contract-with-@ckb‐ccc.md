@@ -52,11 +52,12 @@ const pudtOutPoint: ccc.OutPointLike = {
 4. Prepare the Type script object of your UDT. You can provide the code hash yourself by copying from the explorer, or get it programmatically from the `OutPoint` of your UDT script.
 
 ```ts
-const pudtCodeCell = await signer.client.getCell(pudtOutpoint);
+const pudtCodeCell = await signer.client.getCell(pudtOutPoint);
 const pudtContractCellType = pudtCodeCell?.cellOutput.type;
 if (!pudtContractCellType) {
   throw new Error("pudt contract cell type not found");
 }
+const ownerScript = (await signer.getRecommendedAddressObj()).script;
 const pudtType = ccc.Script.from({
   codeHash: pudtContractCellType?.hash(),
   hashType: "type",
