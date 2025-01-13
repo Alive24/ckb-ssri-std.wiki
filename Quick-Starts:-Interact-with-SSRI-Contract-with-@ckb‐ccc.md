@@ -21,7 +21,7 @@ import { signer } from "@ckb-ccc/playground";
 // Note: Your signer would be different based on your project setup.
 
 const pudtOutPoint = {
-  txHash: "0xdc0226612ae2237a2f898960be4979c6bf0201d877768d74f65f6b51834caa6f",
+  txHash: "0x0249cf2465fb69a350ddabbbe59bc0795ea1e2a21066aabb5126c92acdebf6e4",
   index: 0,
 };
 ```
@@ -37,7 +37,7 @@ const findCellResult = await signer.client
         "0x00000000000000000000000000000000000000000000000000545950455f4944",
       hashType: "type",
       // TypeID args. Change it to the args of the Type ID script of your UDT
-      args: "0x8fd55df879dc6176c95f3c420631f990ada2d4ece978c9512c39616dead2ed56",
+      args: "0x738072698a31dab785b1b464e0a0aa06d2c8ab5dd52ea8a36a759cbf83301977",
     },
     scriptType: "type",
     scriptSearchMode: "exact",
@@ -70,8 +70,20 @@ const pudtType = ccc.Script.from({
 const executor = new ccc.ssri.ExecutorJsonRpc("http://localhost:9090");
 const pudt = new ccc.udt.Udt(pudtOutPoint, pudtType, { executor });
 const pudtName = await pudt.name();
+const pudtSymbol = await pudt.symbol();
+const pudtDecimals = await pudt.decimals();
+const pudtIcon = await pudt.icon();
+console.log(pudtName, pudtSymbol, pudtDecimals, pudtIcon);
 console.log(pudtName);
 // {"res":"PUDT with external pauseable data cell","cellDeps":[]}
+console.log(pudtSymbol);
+// {"res":"PUDT","cellDeps":[]}
+console.log(pudtDecimals);
+// {"res":6,"cellDeps":[]}
+console.log(pudtIcon);
+// {"res":"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjQiIGN5PSIyNCIgcj0iMjQ ......
+
+
 ```
 
 The same script might have implemented multiple SSRI traits or sub-traits at the same time, but you can instantiate the same script arbitrarily with different traits as long as the script implemented the traits you want.
