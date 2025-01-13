@@ -1,7 +1,7 @@
 
 > The following guide uses UDT and Pausable UDT as example and assume you're using the playground environment which provides the signer. Your signer would be different based on your project setup.
 
-## Example 1: Setup a UDT instance
+## Example 1: Prepare and Setup a UDT instance
 
 1. Create or setup your project with CCC (see guide [here](https://docs.ckbccc.com/index.html#md:quick-start-with-create-ccc-app-recommended))
 
