@@ -3,8 +3,6 @@
 
 ## Example 1: Setup a UDT instance
 
-### Preparation
-
 1. Create or setup your project with CCC (see guide [here](https://docs.ckbccc.com/index.html#md:quick-start-with-create-ccc-app-recommended))
 
 2. Setup your Rust environment (see guide [here](https://rustup.rs/)), and then clone and run your local [ckb-devrel/ssri-server](https://github.com/ckb-devrel/ssri-server)
