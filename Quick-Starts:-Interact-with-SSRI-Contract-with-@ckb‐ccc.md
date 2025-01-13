@@ -141,7 +141,9 @@ const combinedMintTx = (await pudt.mint(
 
 ```ts
 await combinedMintTx.completeFeeBy(signer);
+// Note: You need to connect your wallet for this.
 const combinedMintTxHash = await signer.sendTransaction(combinedMintTx);
 
 console.log(combinedMintTxHash);
+// 0x134ea745ef72ec83fd9ca389721290f22a49ec6a86be6a8b7c39b2b3f2875b1e
 ```
