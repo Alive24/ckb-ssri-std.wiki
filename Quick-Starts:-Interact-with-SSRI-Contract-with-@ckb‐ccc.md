@@ -1,16 +1,15 @@
+# Quick Starts: Interact with SSRI Contract with @ckb-ccc
+
 > The following guide uses UDT and Pausable UDT as example and assume you're using the playground environment which provides the signer. Your signer would be different based on your project setup.
 
 ## Example 1: Prepare and Setup a UDT instance
 
 1. Create or setup your project with CCC (see guide [here](https://docs.ckbccc.com/index.html#md:quick-start-with-create-ccc-app-recommended))
 
-2. Setup your Rust environment (see guide [here](https://rustup.rs/)), and then clone and run your local [ckb-devrel/ssri-server](https://github.com/ckb-devrel/ssri-server)
+2. Start up your local SSRI server through docker:
 
 ```shell
-git clone https://github.com/ckb-devrel/ssri-server.git
-cd ssri-server
-RUST_LOG=ssri_server=debug cargo run
-# By default, the server will listen on port 9090 but you can configure it at config.toml
+docker run -p 9090:9090 hanssen0/ckb-ssri-server
 ```
 
 3. Prepare the `OutPoint` of your SSRI-compliant UDT script.
@@ -20,8 +19,8 @@ import { ccc } from "@ckb-ccc/ccc";
 import { signer } from "@ckb-ccc/playground";
 // Note: Your signer would be different based on your project setup.
 
-const pudtOutPoint = {
-  txHash: "0x0249cf2465fb69a350ddabbbe59bc0795ea1e2a21066aabb5126c92acdebf6e4",
+const usdiOutPoint = {
+  txHash: "0xaec423c2af7fe844b476333190096b10fc5726e6d9ac58a9b71f71ffac204fee",
   index: 0,
 };
 ```
@@ -29,39 +28,34 @@ const pudtOutPoint = {
 If your UDT script is deployed with Type ID, the following way would allow you to get the `OutPoint` programmatically even if the script gets upgraded:
 
 ```ts
-const findCellResult = await signer.client
-  .findCells({
-    script: {
-      // TypeID Code Hash. Don't change
-      codeHash:
-        "0x00000000000000000000000000000000000000000000000000545950455f4944",
-      hashType: "type",
-      // TypeID args. Change it to the args of the Type ID script of your UDT
-      args: "0x738072698a31dab785b1b464e0a0aa06d2c8ab5dd52ea8a36a759cbf83301977",
-    },
-    scriptType: "type",
-    scriptSearchMode: "exact",
-  })
-  .next();
-const pudtOutPoint: ccc.OutPointLike = {
-  txHash: (findCellResult.value as ccc.Cell).outPoint.txHash,
-  index: (findCellResult.value as ccc.Cell).outPoint.index,
+const scriptCell = await signer.client.findSingletonCellByType({
+  codeHash:
+    "0x00000000000000000000000000000000000000000000000000545950455f4944",
+  hashType: "type",
+  args: "0xf0bad0541211603bf14946e09ceac920dd7ed4f862f0ffd53d0d477d6e1d0f0b",
+});
+if (!scriptCell) {
+  throw new Error("USDI script cell not found");
+}
+const usdiOutPoint: ccc.OutPointLike = {
+  txHash: scriptCell.outPoint.txHash,
+  index: scriptCell.outPoint.index,
 };
 ```
 
 4. Prepare the Type script object of your UDT. You can provide the code hash yourself by copying from the explorer, or get it programmatically from the `OutPoint` of your UDT script.
 
 ```ts
-const pudtCodeCell = await signer.client.getCell(pudtOutPoint);
-const pudtContractCellType = pudtCodeCell?.cellOutput.type;
-if (!pudtContractCellType) {
-  throw new Error("pudt contract cell type not found");
+const usdiCodeCell = await signer.client.getCell(usdiOutPoint);
+const usdiContractCellType = usdiCodeCell?.cellOutput.type;
+if (!usdiContractCellType) {
+  throw new Error("usdi script cell type not found");
 }
 const ownerScript = (await signer.getRecommendedAddressObj()).script;
-const pudtType = ccc.Script.from({
-  codeHash: pudtContractCellType?.hash(),
+const usdiType = ccc.Script.from({
+  codeHash: usdiContractCellType?.hash(),
   hashType: "type",
-  args: ownerScript.hash(),
+  args: "0x71fd1985b2971a9903e4d8ed0d59e6710166985217ca0681437883837b86162f",
 });
 ```
 
@@ -69,30 +63,22 @@ const pudtType = ccc.Script.from({
 
 ```ts
 const executor = new ccc.ssri.ExecutorJsonRpc("http://localhost:9090");
-const pudt = new ccc.udt.Udt(pudtOutPoint, pudtType, { executor });
-const pudtName = await pudt.name();
-const pudtSymbol = await pudt.symbol();
-const pudtDecimals = await pudt.decimals();
-const pudtIcon = await pudt.icon();
-console.log(pudtName, pudtSymbol, pudtDecimals, pudtIcon);
-console.log(pudtName);
-// {"res":"PUDT with external pauseable data cell","cellDeps":[]}
-console.log(pudtSymbol);
-// {"res":"PUDT","cellDeps":[]}
-console.log(pudtDecimals);
-// {"res":6,"cellDeps":[]}
-console.log(pudtIcon);
+const usdi = new ccc.udt.Udt(usdiOutPoint, usdiType, { executor });
+const usdiName = await usdi.name();
+const usdiIcon = await usdi.icon();
+console.log(usdiName);
+// {"res":"USDI Token","cellDeps":[]}
+console.log(usdiIcon);
 // {"res":"data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjQiIGN5PSIyNCIgcj0iMjQ ......
-
 
 ```
 
 The same script might have implemented multiple SSRI traits or sub-traits at the same time, but you can instantiate the same script arbitrarily with different traits as long as the script implemented the traits you want.
 
 ```ts
-const pudt = new ccc.udt.UdtPausable(pudtOutPoint, pudtType, { executor });
-const pudtEnumeratePaused = await pudt.enumeratePaused();
-console.log(pudtEnumeratePaused);
+const usdi = new ccc.udt.UdtPausable(usdiOutPoint, usdiType, { executor });
+const usdiEnumeratePaused = await usdi.enumeratePaused();
+console.log(usdiEnumeratePaused);
 // {"res":["0xb5202efa0f2d250af66f0f571e4b8be8b272572663707a052907f8760112fe35","0xa320a09489791af2e5e1fe84927eda84f71afcbd2c7a65cb419464fe46e75085"],"cellDeps":[{"txHash":"0x98c37eabc1672c4a0a30c0bb284ed49308f0cb58b0d8791f44cca168c973e7da","index":"0"}]}
 ```
 
@@ -109,15 +95,15 @@ const { script: lockA } = await ccc.Address.fromString(
   signer.client
 );
 
-const pudtMintTx = (await pudt.mint(signer, [
+const usdiTransferTx = (await usdi.transfer(signer, [
   {
     to: lockA,
-    amount: 1000000000000000000,
+    amount: 10000,
   },
 ])).res;
 ```
 
-Many of these methods also allow you to pass in a previous `ccc.TransactionLike` object as the second argument, which allows you for example to mint multiple UDT cells in a single transaction.
+Many of these methods also allow you to pass in a previous `ccc.TransactionLike` object as the second argument, which allows you for example to transfer multiple UDT cells in a single transaction.
 
 ```ts
 const receiverB =
@@ -126,25 +112,27 @@ const { script: lockB } = await ccc.Address.fromString(
   receiverB,
   signer.client
 );
-const combinedMintTx = (await pudt.mint(
+const combinedTransferTx = (await usdi.transfer(
   signer,
   [
     {
       to: lockB,
-      amount: 2000000000000000000,
+      amount: 20000,
     },
   ],
-  pudtMintTx.res
+  usdiTransferTx
 )).res;
 ```
 
 2. You only need to complete the inputs of the transaction just like processing any other transactions with CCC.
 
 ```ts
-await combinedMintTx.completeFeeBy(signer);
-// Note: You need to connect your wallet for this.
-const combinedMintTxHash = await signer.sendTransaction(combinedMintTx);
+// Note: You need to connect your wallet for the following parts. You also need to have enough balance of USDI in your wallet.
+await usdi.completeBy(combinedTransferTx, signer);
+await combinedTransferTx.completeFeeBy(signer);
+const combinedTransferTxHash = await signer.sendTransaction(combinedTransferTx);
 
-console.log(combinedMintTxHash);
-// 0x134ea745ef72ec83fd9ca389721290f22a49ec6a86be6a8b7c39b2b3f2875b1e
+console.log(combinedTransferTxHash);
 ```
+
+Full runnable example can be found at [here](https://live.ckbccc.com/?src=nostr:nevent1qqs8q20jvxqfsrhqw4te248qduex39dgls7qajhuc42kale0yqatdhspzemhxue69uhhyetvv9ujumn0wd68ytnzv9hxgqg5waehxw309ahx7um5wghx77r5wghxgetkqy28wumn8ghj7un9d3shjtnyv9kh2uewd9hspusjlf)
